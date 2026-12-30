@@ -1,6 +1,7 @@
 {
   "manifestVersion": 2,
   "id": "neat-md",
+  "publisher": "xiaomingio",
   "name": "Neat MD",
   "author": {
     "name": "xiaomingio"
