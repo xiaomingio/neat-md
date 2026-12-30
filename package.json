@@ -23,7 +23,9 @@
     "vscode:prepublish": "npm run build:vscode",
     "package:vscode": "npm run build:vscode && mkdir -p release && cd build/vscode && ../../node_modules/.bin/vsce package --readme-path MARKETPLACE.md --no-dependencies --githubBranch main --out ../../release/",
     "package": "npm run package:vscode",
-    "publish:marketplace": "node scripts/publish.mjs",
+    "deploy": "npm run deploy:vscode && npm run deploy:orca",
+    "deploy:vscode": "node scripts/publish-vscode.mjs",
+    "deploy:orca": "node scripts/publish-orca.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
