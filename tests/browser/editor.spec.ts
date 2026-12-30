@@ -325,14 +325,49 @@ test('wrapped list lines align with the text after the bullet', async ({ page })
 });
 
 test('search panel controls are vertically aligned', async ({ page }) => {
-  await open(page);
+  await open(page, 'alpha beta alpha gamma alpha');
   await page.locator('.cm-content').click();
   await page.keyboard.press('ControlOrMeta+f');
   const panel = page.locator('.cm-search');
   await expect(panel).toBeVisible();
-  const label = panel.locator('label').first();
-  const [box, text] = await Promise.all([label.locator('input').boundingBox(), label.boundingBox()]);
-  expect(Math.abs((box!.y + box!.height / 2) - (text!.y + text!.height / 2))).toBeLessThan(1.5);
+  const findInput = panel.locator('input[name="search"]');
+  const flags = panel.locator('.neat-search-flag');
+  await expect(flags).toHaveCount(3);
+  const [inputBox, flagBox, navBox] = await Promise.all([
+    findInput.boundingBox(),
+    flags.first().boundingBox(),
+    panel.locator('button[name="next"]').boundingBox(),
+  ]);
+  expect(flagBox!.width).toBe(20);
+  expect(flagBox!.height).toBe(20);
+  expect(Math.abs((inputBox!.y + inputBox!.height / 2) - (flagBox!.y + flagBox!.height / 2))).toBeLessThan(1.5);
+  expect(Math.abs((inputBox!.y + inputBox!.height / 2) - (navBox!.y + navBox!.height / 2))).toBeLessThan(1.5);
+
+  await findInput.fill('alpha');
+  await expect(panel.locator('.neat-search-count')).toHaveText('3');
+  await findInput.press('Enter');
+  await expect(panel.locator('.neat-search-count')).toHaveText('1 / 3');
+  await expect(findInput).toBeFocused();
+  await findInput.press('Enter');
+  await expect(panel.locator('.neat-search-count')).toHaveText('2 / 3');
+  await findInput.press('Shift+Enter');
+  await expect(panel.locator('.neat-search-count')).toHaveText('1 / 3');
+
+  await findInput.fill('nomatchxyz');
+  await expect(panel.locator('.neat-search-count')).toHaveText('No results');
+
+  await panel.locator('.neat-search-toggle-replace').click();
+  const replaceBox = panel.locator('.neat-replace-row .neat-search-box');
+  await expect(replaceBox).toBeVisible();
+  const [findBoxRect, replaceBoxRect] = await Promise.all([
+    panel.locator('.neat-search-row').first().locator('.neat-search-box').boundingBox(),
+    replaceBox.boundingBox(),
+  ]);
+  expect(Math.abs(findBoxRect!.width - replaceBoxRect!.width)).toBeLessThan(1);
+  expect(Math.abs(findBoxRect!.x - replaceBoxRect!.x)).toBeLessThan(1);
+
+  await findInput.press('Escape');
+  await expect(panel).toBeHidden();
 });
 
 test('large document stays responsive while typing in Live mode', async ({ page }) => {
@@ -613,4 +648,48 @@ test('double-clicking in Preview opens Live there without remembering the mode',
   await page.keyboard.type('X');
   await expect.poll(() => lastEdit(page)).toMatch(/^Intro\n\nSe?X?/);
   expect(await sent(page, 'setMode')).toEqual([]);
+});
+
+test('Live renders nested inline formatting inside links and keeps them clickable and editable', async ({ page }) => {
+  const doc = [
+    '[**bold**](https://example.com/1)',
+    '[*italic*](https://example.com/2)',
+    '[~~strike~~](https://example.com/3)',
+    '[`code`](https://example.com/4)',
+    '[a **b** *c*](https://example.com/5)',
+    '',
+    'End',
+  ].join('\n');
+  await open(page, doc);
+  await page.locator('.cm-line', { hasText: 'End' }).click();
+
+  const lines = page.locator('.cm-line');
+  await expect(lines.nth(0)).toHaveText('bold');
+  await expect(lines.nth(0).locator('.md-link[data-href="https://example.com/1"]')).toHaveCount(1);
+  await expect(lines.nth(0).locator('.md-strong')).toHaveText('bold');
+
+  await expect(lines.nth(1)).toHaveText('italic');
+  await expect(lines.nth(1).locator('.md-link[data-href="https://example.com/2"]')).toHaveCount(1);
+  await expect(lines.nth(1).locator('.md-em')).toHaveText('italic');
+
+  await expect(lines.nth(2)).toHaveText('strike');
+  await expect(lines.nth(2).locator('.md-link[data-href="https://example.com/3"]')).toHaveCount(1);
+  await expect(lines.nth(2).locator('.md-strike')).toHaveText('strike');
+
+  await expect(lines.nth(3)).toHaveText('code');
+  await expect(lines.nth(3).locator('.md-link[data-href="https://example.com/4"]')).toHaveCount(1);
+  await expect(lines.nth(3).locator('.md-inline-code')).toHaveText('code');
+
+  await expect(lines.nth(4)).toHaveText('a b c');
+  await expect(lines.nth(4).locator('.md-link[data-href="https://example.com/5"]')).toHaveCount(1);
+  await expect(lines.nth(4).locator('.md-strong')).toHaveText('b');
+  await expect(lines.nth(4).locator('.md-em')).toHaveText('c');
+
+  // Clicking with Cmd/Ctrl still opens the link.
+  await lines.nth(0).locator('.md-strong').click({ modifiers: ['ControlOrMeta'] });
+  await expect.poll(() => sent(page, 'openLink')).toEqual([{ type: 'openLink', href: 'https://example.com/1' }]);
+
+  // Plain click enters source editing for the link and reveals nested markers.
+  await lines.nth(0).locator('.md-strong').click();
+  await expect(lines.nth(0)).toHaveText('[**bold**](https://example.com/1)');
 });

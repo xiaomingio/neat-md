@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <!-- Purpose: Load the built webview the way VS Code does, with a recording acquireVsCodeApi stub. -->
-  <link rel="stylesheet" href="../../dist/katex/katex.min.css">
-  <link rel="stylesheet" href="../../dist/webview.css">
+  <link rel="stylesheet" href="../../build/vscode/dist/katex/katex.min.css">
+  <link rel="stylesheet" href="../../build/vscode/dist/webview.css">
   <style>
     :root {
       --vscode-editor-background: #ffffff; --vscode-editor-foreground: #1f2328; --vscode-panel-border: #d0d7de;
@@ -20,8 +20,8 @@
     window.acquireVsCodeApi = () => ({ postMessage: (m) => window.sent.push(m) });
   </script>
 </head>
-<body class="vscode-light" data-mermaid="../../dist/mermaid.min.js">
+<body class="vscode-light" data-mermaid="../../build/vscode/dist/mermaid.min.js">
   <div id="root"></div>
-  <script src="../../dist/webview.js"></script>
+  <script src="../../build/vscode/dist/webview.js"></script>
 </body>
 </html>

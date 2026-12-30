@@ -1,0 +1,29 @@
+{
+  "manifestVersion": 2,
+  "id": "neat-md",
+  "name": "Neat MD",
+  "author": {
+    "name": "xiaomingio"
+  },
+  "execution": "sandboxed-ui",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "neat-md-editor",
+        "title": "Neat MD",
+        "extensions": [
+          ".md",
+          ".markdown",
+          ".mdown"
+        ],
+        "priority": "default",
+        "contentKind": "text",
+        "frame": "isolated",
+        "entry": "dist/index.html"
+      }
+    ]
+  }
+}

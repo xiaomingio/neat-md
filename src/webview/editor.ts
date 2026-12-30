@@ -9,6 +9,7 @@ import { syntaxTree } from '@codemirror/language';
 import { htmlToMarkdown } from '../htmlToMarkdown';
 import { codeHighlight } from './codeHighlight';
 import { phrases, t } from './i18n';
+import { createSearchPanel } from './searchPanel';
 
 const sourceHighlight = HighlightStyle.define([
   { tag: tags.heading, class: 'tok-heading' },
@@ -145,7 +146,7 @@ export function createEditor(parent: HTMLElement, hooks: EditorHooks, live: Exte
     markdown({ base: markdownLanguage, addKeymap: false }),
     syntaxHighlighting(sourceHighlight),
     codeHighlight,
-    search({ top: false }),
+    search({ top: true, createPanel: createSearchPanel }),
     highlightSelectionMatches(),
     keymap.of([...formatKeymap, ...markdownKeymap, ...searchKeymap, ...defaultKeymap, indentWithTab]),
     phrasesCompartment.of(EditorState.phrases.of(phrases())),

@@ -1,0 +1,453 @@
+/*
+ * Map Orca host theme tokens (--orca-*) onto Neat MD's existing --vscode-* variables
+ * and apply Orca-native visual polish (light/dark tokens, 4px auto-fading scrollbars,
+ * frosted floating toolbar, and responsive reading rhythm).
+ *
+ * Orca follows shadcn CSS variable semantics:
+ *   - --orca-background / --orca-foreground: main canvas & text
+ *   - --orca-muted-foreground: secondary/muted text (NOT --orca-muted)
+ *   - --orca-card / --orca-muted: panel & code block surfaces
+ *   - --orca-accent: hover fill background (NOT link/brand accent color)
+ *   - --orca-border: borders
+ *   - --orca-destructive: errors
+ */
+
+[data-orca-plugin='neat-md'],
+html.light [data-orca-plugin='neat-md'],
+[data-theme='light'] [data-orca-plugin='neat-md'],
+[data-orca-plugin='neat-md'][data-theme='light'] {
+  color-scheme: light;
+
+  /* Core surfaces & typography */
+  --orca-local-bg: var(--orca-background, #ffffff);
+  --orca-local-fg: var(--orca-foreground, #1f2328);
+  --orca-local-muted: var(--orca-muted-foreground, #57606a);
+  --orca-local-surface: var(--orca-card, var(--orca-muted, #f6f8fa));
+  --orca-local-border: var(--orca-border, #d8dee4);
+  --orca-local-border-subtle: color-mix(in srgb, var(--orca-local-border) 68%, transparent);
+  --orca-local-hover: var(--orca-accent, rgba(31, 35, 40, 0.06));
+  --orca-local-accent: #0969da;
+  --orca-local-accent-fg: #ffffff;
+  --orca-local-danger: var(--orca-destructive, #cf222e);
+
+  /* Code, quotes & tables */
+  --orca-local-code-bg: var(--orca-muted, var(--orca-card, #f6f8fa));
+  --orca-local-code-border: color-mix(in srgb, var(--orca-local-border) 72%, transparent);
+  --orca-local-inline-code-bg: color-mix(in srgb, var(--orca-local-fg) 6%, var(--orca-local-code-bg));
+  --orca-local-quote-border: color-mix(in srgb, var(--orca-local-accent) 42%, var(--orca-local-border));
+  --orca-local-quote-bg: color-mix(in srgb, var(--orca-local-code-bg) 75%, transparent);
+  --orca-local-quote-fg: color-mix(in srgb, var(--orca-local-fg) 76%, var(--orca-local-muted));
+  --orca-local-table-border: color-mix(in srgb, var(--orca-local-border) 88%, transparent);
+  --orca-local-table-head-bg: var(--orca-local-code-bg);
+  --orca-local-table-stripe: color-mix(in srgb, var(--orca-local-code-bg) 58%, var(--orca-local-bg));
+  --orca-local-table-hover: var(--orca-local-hover);
+
+  /* Selections & focus */
+  --orca-local-selection: rgba(9, 105, 218, 0.16);
+  --orca-local-selection-inactive: color-mix(in srgb, var(--orca-local-selection) 60%, transparent);
+  --orca-local-selection-match: color-mix(in srgb, var(--orca-local-accent) 13%, transparent);
+  --orca-local-focus-ring: color-mix(in srgb, var(--orca-local-accent) 72%, transparent);
+  --orca-local-find-match: color-mix(in srgb, #eab308 26%, transparent);
+  --orca-local-find-active: color-mix(in srgb, #f59e0b 44%, transparent);
+
+  /* Fonts */
+  --orca-local-font-sans: var(--orca-font-sans, var(--orca-font-family, var(--orca-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Roboto, sans-serif)));
+  --orca-local-font-mono: var(--orca-font-mono, var(--orca-editor-font-family, ui-monospace, 'SF Mono', Menlo, Consolas, monospace));
+
+  /* Scrollbars & elevation */
+  --orca-local-scrollbar: rgba(31, 35, 40, 0.24);
+  --orca-local-scrollbar-hover: color-mix(in srgb, var(--orca-local-scrollbar) 150%, var(--orca-local-fg));
+  --orca-local-shadow: rgba(31, 35, 40, 0.14);
+  --orca-local-toolbar-bg: color-mix(in srgb, var(--orca-local-bg) 80%, transparent);
+  --orca-local-toolbar-border: color-mix(in srgb, var(--orca-local-border) 75%, transparent);
+  --orca-local-toolbar-shadow: 0 2px 10px rgba(31, 35, 40, 0.08), 0 0.5px 1px rgba(31, 35, 40, 0.06);
+}
+
+html.dark [data-orca-plugin='neat-md'],
+[data-theme='dark'] [data-orca-plugin='neat-md'],
+[data-orca-plugin='neat-md'][data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Core surfaces & typography */
+  --orca-local-bg: var(--orca-background, #181a1f);
+  --orca-local-fg: var(--orca-foreground, #e6edf3);
+  --orca-local-muted: var(--orca-muted-foreground, #8b949e);
+  --orca-local-surface: var(--orca-card, var(--orca-muted, #21252b));
+  --orca-local-border: var(--orca-border, #343b44);
+  --orca-local-border-subtle: color-mix(in srgb, var(--orca-local-border) 66%, transparent);
+  --orca-local-hover: var(--orca-accent, rgba(255, 255, 255, 0.08));
+  --orca-local-accent: #58a6ff;
+  --orca-local-accent-fg: #0d1117;
+  --orca-local-danger: var(--orca-destructive, #f85149);
+
+  /* Code, quotes & tables */
+  --orca-local-code-bg: var(--orca-muted, color-mix(in srgb, var(--orca-local-surface) 92%, #000000));
+  --orca-local-code-border: color-mix(in srgb, var(--orca-local-border) 78%, transparent);
+  --orca-local-inline-code-bg: color-mix(in srgb, var(--orca-local-fg) 9%, var(--orca-local-code-bg));
+  --orca-local-quote-border: color-mix(in srgb, var(--orca-local-accent) 48%, var(--orca-local-border));
+  --orca-local-quote-bg: color-mix(in srgb, var(--orca-local-code-bg) 58%, transparent);
+  --orca-local-quote-fg: color-mix(in srgb, var(--orca-local-fg) 78%, var(--orca-local-muted));
+  --orca-local-table-border: color-mix(in srgb, var(--orca-local-border) 90%, transparent);
+  --orca-local-table-head-bg: color-mix(in srgb, var(--orca-local-code-bg) 95%, var(--orca-local-fg) 2%);
+  --orca-local-table-stripe: color-mix(in srgb, var(--orca-local-code-bg) 44%, var(--orca-local-bg));
+  --orca-local-table-hover: var(--orca-local-hover);
+
+  /* Selections & focus */
+  --orca-local-selection: rgba(88, 166, 255, 0.28);
+  --orca-local-selection-inactive: color-mix(in srgb, var(--orca-local-selection) 55%, transparent);
+  --orca-local-selection-match: color-mix(in srgb, var(--orca-local-accent) 18%, transparent);
+  --orca-local-focus-ring: color-mix(in srgb, var(--orca-local-accent) 80%, transparent);
+  --orca-local-find-match: color-mix(in srgb, #f59e0b 28%, transparent);
+  --orca-local-find-active: color-mix(in srgb, #fbbf24 46%, transparent);
+
+  /* Scrollbars & elevation */
+  --orca-local-scrollbar: rgba(230, 237, 243, 0.22);
+  --orca-local-scrollbar-hover: color-mix(in srgb, var(--orca-local-scrollbar) 150%, var(--orca-local-fg));
+  --orca-local-shadow: rgba(0, 0, 0, 0.48);
+  --orca-local-toolbar-bg: color-mix(in srgb, var(--orca-local-surface) 78%, transparent);
+  --orca-local-toolbar-border: color-mix(in srgb, var(--orca-local-border) 82%, transparent);
+  --orca-local-toolbar-shadow: 0 4px 14px rgba(0, 0, 0, 0.36), inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-orca-plugin='neat-md'] {
+  /* Responsive reading gutters (shared across Live, Source & Preview) */
+  --orca-pad-x: 36px;
+  --orca-pad-top: 52px;
+
+  /* Typography */
+  --md-text-font: var(--orca-local-font-sans);
+  --vscode-editor-font-family: var(--orca-local-font-mono);
+  --vscode-editor-font-size: 14px;
+
+  /* Core surfaces & text */
+  --vscode-editor-background: var(--orca-local-bg);
+  --vscode-editor-foreground: var(--orca-local-fg);
+  --vscode-foreground: var(--orca-local-fg);
+  --vscode-descriptionForeground: var(--orca-local-muted);
+  --vscode-panel-border: var(--orca-local-border);
+
+  /* Code, links & accents */
+  --vscode-textCodeBlock-background: var(--orca-local-code-bg);
+  --vscode-textLink-foreground: var(--orca-local-accent);
+  --vscode-textPreformat-foreground: var(--orca-local-fg);
+  --vscode-symbolIcon-classForeground: var(--orca-local-fg);
+  --vscode-focusBorder: var(--orca-local-focus-ring);
+  --vscode-toolbar-hoverBackground: var(--orca-local-hover);
+
+  /* Menus & floating widgets */
+  --vscode-menu-border: var(--orca-local-border);
+  --vscode-menu-background: var(--orca-local-surface);
+  --vscode-menu-foreground: var(--orca-local-fg);
+  --vscode-menu-selectionBackground: var(--orca-local-accent);
+  --vscode-menu-selectionForeground: var(--orca-local-accent-fg);
+  --vscode-menu-separatorBackground: var(--orca-local-border-subtle);
+  --vscode-widget-border: var(--orca-local-border);
+  --vscode-widget-shadow: var(--orca-local-shadow);
+  --vscode-editorWidget-background: var(--orca-local-surface);
+  --vscode-editorWidget-foreground: var(--orca-local-fg);
+  --vscode-list-activeSelectionBackground: var(--orca-local-accent);
+  --vscode-list-activeSelectionForeground: var(--orca-local-accent-fg);
+
+  /* Errors */
+  --vscode-errorForeground: var(--orca-local-danger);
+  --vscode-inputValidation-errorBackground: color-mix(in srgb, var(--orca-local-danger) 12%, transparent);
+
+  /* Inputs & buttons */
+  --vscode-input-border: var(--orca-local-border);
+  --vscode-input-background: var(--orca-local-bg);
+  --vscode-input-foreground: var(--orca-local-fg);
+  --vscode-button-background: var(--orca-local-accent);
+  --vscode-button-foreground: var(--orca-local-accent-fg);
+  --vscode-button-hoverBackground: color-mix(in srgb, var(--orca-local-accent) 88%, var(--orca-local-fg));
+  --vscode-button-secondaryBackground: var(--orca-local-surface);
+  --vscode-button-secondaryForeground: var(--orca-local-fg);
+  --vscode-button-secondaryHoverBackground: var(--orca-local-hover);
+
+  /* Editor cursor & selections */
+  --vscode-editorCursor-foreground: var(--orca-local-accent);
+  --vscode-editor-selectionBackground: var(--orca-local-selection);
+  --vscode-editor-inactiveSelectionBackground: var(--orca-local-selection-inactive);
+  --vscode-editor-selectionHighlightBackground: var(--orca-local-selection-match);
+  --vscode-editor-findMatchHighlightBackground: var(--orca-local-find-match);
+  --vscode-editor-findMatchBackground: var(--orca-local-find-active);
+
+  /* Scrollbars */
+  --vscode-scrollbarSlider-background: var(--orca-local-scrollbar);
+}
+
+@media (min-width: 1280px) {
+  [data-orca-plugin='neat-md'] {
+    --orca-pad-x: 48px;
+    --orca-pad-top: 60px;
+  }
+}
+
+@media (max-width: 900px) {
+  [data-orca-plugin='neat-md'] {
+    --orca-pad-x: 24px;
+    --orca-pad-top: 48px;
+  }
+}
+
+@media (max-width: 600px) {
+  [data-orca-plugin='neat-md'] {
+    --orca-pad-x: 16px;
+    --orca-pad-top: 44px;
+  }
+}
+
+/* ---------------------------------------------------------------- global selection & focus */
+
+[data-orca-plugin='neat-md'] ::selection {
+  background: var(--orca-local-selection);
+}
+
+[data-orca-plugin='neat-md'] .md-corner-button:focus-visible,
+[data-orca-plugin='neat-md'] .md-menu-item:focus-visible,
+[data-orca-plugin='neat-md'] .md-button:focus-visible,
+[data-orca-plugin='neat-md'] .md-link-button:focus-visible,
+[data-orca-plugin='neat-md'] .md-grip:focus-visible,
+[data-orca-plugin='neat-md'] .md-grid-tool:focus-visible,
+[data-orca-plugin='neat-md'] .md-field input:focus-visible,
+[data-orca-plugin='neat-md'] .md-field select:focus-visible,
+[data-orca-plugin='neat-md'] .md-check input:focus-visible {
+  outline: 2px solid var(--orca-local-focus-ring);
+  outline-offset: 1px;
+}
+
+/* ---------------------------------------------------------------- floating toolbar */
+
+[data-orca-plugin='neat-md'] .md-corner {
+  top: 10px;
+  right: 16px;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--orca-local-toolbar-border);
+  border-radius: 9px;
+  background: var(--orca-local-toolbar-bg);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: var(--orca-local-toolbar-shadow);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+[data-orca-plugin='neat-md'] .md-corner:hover {
+  border-color: var(--orca-local-border);
+}
+
+[data-orca-plugin='neat-md'] .md-corner-button {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+}
+
+@media (max-width: 600px) {
+  [data-orca-plugin='neat-md'] .md-corner {
+    top: 8px;
+    right: 10px;
+    padding: 2px;
+    border-radius: 8px;
+  }
+
+  [data-orca-plugin='neat-md'] .md-corner-button {
+    height: 24px;
+    padding: 0 6px;
+  }
+}
+
+/* ---------------------------------------------------------------- reading rhythm & alignment */
+
+[data-orca-plugin='neat-md'] .cm-content {
+  padding: var(--orca-pad-top) 0 42vh;
+}
+
+[data-orca-plugin='neat-md'] .panes[data-mode='source'] .cm-content,
+[data-orca-plugin='neat-md'] .cm-editor.md-live .cm-content {
+  max-width: calc(var(--md-max-width) + var(--orca-pad-x) * 2);
+}
+
+[data-orca-plugin='neat-md'] .cm-editor .cm-line {
+  padding: 0 var(--orca-pad-x);
+}
+
+[data-orca-plugin='neat-md'] .preview-pane {
+  padding: var(--orca-pad-top) var(--orca-pad-x) 42vh;
+}
+
+[data-orca-plugin='neat-md'] .md-block {
+  padding: 0.6em var(--orca-pad-x) 0.4em;
+}
+
+[data-orca-plugin='neat-md'] .md-grid.md-live-block {
+  padding: 0 var(--orca-pad-x);
+}
+
+[data-orca-plugin='neat-md'] .md-live .cm-line.md-li,
+[data-orca-plugin='neat-md'] .md-live .cm-line.md-li-cont {
+  padding-left: calc(var(--orca-pad-x) + var(--md-li-indent));
+}
+
+/* ---------------------------------------------------------------- quotes, code & GFM tables */
+
+[data-orca-plugin='neat-md'] .md-body blockquote {
+  padding: 0.55em 1em;
+  color: var(--orca-local-quote-fg);
+  background: var(--orca-local-quote-bg);
+  border-left: 3px solid var(--orca-local-quote-border);
+  border-radius: 0 6px 6px 0;
+}
+
+[data-orca-plugin='neat-md'] .md-live .cm-line.md-quote-line {
+  margin-left: var(--orca-pad-x);
+  margin-right: var(--orca-pad-x);
+  padding-left: 14px;
+  padding-right: 12px;
+  color: var(--orca-local-quote-fg);
+  background: var(--orca-local-quote-bg);
+  border-left: 3px solid var(--orca-local-quote-border);
+}
+
+[data-orca-plugin='neat-md'] .md-body code,
+[data-orca-plugin='neat-md'] .md-live .md-inline-code,
+[data-orca-plugin='neat-md'] .md-grid .md-cell code {
+  background: var(--orca-local-inline-code-bg);
+  border-radius: 4px;
+}
+
+[data-orca-plugin='neat-md'] .md-code {
+  background: var(--orca-local-code-bg);
+  border: 1px solid var(--orca-local-code-border);
+  border-radius: 8px;
+}
+
+[data-orca-plugin='neat-md'] .md-live .cm-line.md-code-line {
+  padding-left: calc(var(--orca-pad-x) + 16px);
+  padding-right: calc(var(--orca-pad-x) + 16px);
+  background: linear-gradient(var(--orca-local-code-bg), var(--orca-local-code-bg)) no-repeat var(--orca-pad-x) 0 / calc(100% - var(--orca-pad-x) * 2) 100%;
+}
+
+[data-orca-plugin='neat-md'] .md-body th,
+[data-orca-plugin='neat-md'] .md-body td,
+[data-orca-plugin='neat-md'] .md-grid th,
+[data-orca-plugin='neat-md'] .md-grid td {
+  border-color: var(--orca-local-table-border);
+}
+
+[data-orca-plugin='neat-md'] .md-body th,
+[data-orca-plugin='neat-md'] .md-grid th {
+  background: var(--orca-local-table-head-bg);
+}
+
+[data-orca-plugin='neat-md'] .md-body tbody tr:nth-child(even) td,
+[data-orca-plugin='neat-md'] .md-grid tbody tr:nth-child(even) td {
+  background: var(--orca-local-table-stripe);
+}
+
+[data-orca-plugin='neat-md'] .md-body tbody tr:hover td,
+[data-orca-plugin='neat-md'] .md-grid tbody tr:hover td {
+  background: var(--orca-local-table-hover);
+}
+
+[data-orca-plugin='neat-md'] .md-grid th:focus-within,
+[data-orca-plugin='neat-md'] .md-grid td:focus-within {
+  box-shadow: inset 0 0 0 2px var(--orca-local-focus-ring);
+}
+
+/* ---------------------------------------------------------------- 4px auto-fading scrollbars */
+
+[data-orca-plugin='neat-md'] .cm-scroller,
+[data-orca-plugin='neat-md'] .preview-pane,
+[data-orca-plugin='neat-md'] .md-grid-scroll,
+[data-orca-plugin='neat-md'] .md-body table,
+[data-orca-plugin='neat-md'] .md-code {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+[data-orca-plugin='neat-md'] .cm-scroller:hover,
+[data-orca-plugin='neat-md'] .preview-pane:hover,
+[data-orca-plugin='neat-md'] .md-grid-scroll:hover,
+[data-orca-plugin='neat-md'] .md-grid:focus-within .md-grid-scroll,
+[data-orca-plugin='neat-md'] .md-body table:hover,
+[data-orca-plugin='neat-md'] .md-code:hover {
+  scrollbar-color: var(--orca-local-scrollbar) transparent;
+}
+
+[data-orca-plugin='neat-md'] .cm-scroller::-webkit-scrollbar,
+[data-orca-plugin='neat-md'] .preview-pane::-webkit-scrollbar,
+[data-orca-plugin='neat-md'] .md-grid-scroll::-webkit-scrollbar,
+[data-orca-plugin='neat-md'] .md-body table::-webkit-scrollbar,
+[data-orca-plugin='neat-md'] .md-code::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+[data-orca-plugin='neat-md'] .cm-scroller::-webkit-scrollbar-track,
+[data-orca-plugin='neat-md'] .preview-pane::-webkit-scrollbar-track,
+[data-orca-plugin='neat-md'] .md-grid-scroll::-webkit-scrollbar-track,
+[data-orca-plugin='neat-md'] .md-body table::-webkit-scrollbar-track,
+[data-orca-plugin='neat-md'] .md-code::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-orca-plugin='neat-md'] .cm-scroller::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .preview-pane::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .md-grid-scroll::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .md-body table::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .md-code::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border: 0;
+  border-radius: 999px;
+}
+
+[data-orca-plugin='neat-md'] .cm-scroller:hover::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .preview-pane:hover::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .md-grid-scroll:hover::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .md-grid:focus-within .md-grid-scroll::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .md-body table:hover::-webkit-scrollbar-thumb,
+[data-orca-plugin='neat-md'] .md-code:hover::-webkit-scrollbar-thumb {
+  background-color: var(--orca-local-scrollbar);
+}
+
+[data-orca-plugin='neat-md'] .cm-scroller::-webkit-scrollbar-thumb:hover,
+[data-orca-plugin='neat-md'] .preview-pane::-webkit-scrollbar-thumb:hover,
+[data-orca-plugin='neat-md'] .md-grid-scroll::-webkit-scrollbar-thumb:hover,
+[data-orca-plugin='neat-md'] .md-body table::-webkit-scrollbar-thumb:hover,
+[data-orca-plugin='neat-md'] .md-code::-webkit-scrollbar-thumb:hover {
+  background-color: var(--orca-local-scrollbar-hover);
+}
+
+/* ---------------------------------------------------------------- Orca-specific overrides */
+
+/* Hide VS Code-only settings controls in Orca (images are always embedded as Base64) */
+[data-orca-plugin='neat-md'] .md-settings section:nth-of-type(1),
+[data-orca-plugin='neat-md'] .md-settings section:nth-of-type(2),
+[data-orca-plugin='neat-md'] .md-settings [data-action='all'] {
+  display: none;
+}
+
+/* Subtle transient toast for notices (e.g. non-image drop/paste or save failure) */
+[data-orca-plugin='neat-md'] .md-toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  padding: 7px 14px;
+  border: 1px solid var(--orca-local-toolbar-border);
+  border-radius: 8px;
+  background: var(--orca-local-toolbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--orca-local-fg);
+  box-shadow: var(--orca-local-toolbar-shadow);
+  font: 12px var(--md-text-font);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+[data-orca-plugin='neat-md'] .md-toast.is-visible {
+  opacity: 1;
+}

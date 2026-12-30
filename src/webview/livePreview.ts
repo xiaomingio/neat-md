@@ -556,7 +556,7 @@ function buildInline(view: EditorView): DecorationSet {
                 ranges.push(hide.range(marks[1].from, node.to));
               }
             }
-            return false;
+            return;
           }
           case 'Image': {
             noMath.push([node.from, node.to]);
@@ -578,6 +578,7 @@ function buildInline(view: EditorView): DecorationSet {
             return false;
           }
           case 'URL': {
+            if (node.parent?.name === 'Link') return false;
             noMath.push([node.from, node.to]);
             ranges.push(Decoration.mark({ class: 'md-link', attributes: { 'data-href': state.sliceDoc(node.from, node.to) } }).range(node.from, node.to));
             return;

@@ -63,7 +63,18 @@ const zh: Record<string, string> = {
   'Empty document. Start typing…': '空文档，开始输入…',
   // CodeMirror search panel
   Find: '查找',
+  'Find and replace': '查找和替换',
   Replace: '替换',
+  'Replace All': '全部替换',
+  'Toggle Replace': '展开/收起替换',
+  'Match case': '区分大小写',
+  'Match whole word': '全词匹配',
+  'Regular expression': '正则',
+  'Previous match (Shift+Enter)': '上一个匹配 (Shift+Enter)',
+  'Next match (Enter)': '下一个匹配 (Enter)',
+  'Close (Esc)': '关闭 (Esc)',
+  'No results': '0 匹配',
+  'Invalid regular expression': '无效的正则表达式',
   next: '下一个',
   previous: '上一个',
   all: '全部',
@@ -87,6 +98,8 @@ export function setLocale(value: Locale): void {
   locale = value;
   document.documentElement.lang = value;
 }
+
+export const getLocale = (): Locale => locale;
 
 export const t = (text: string): string => (locale === 'zh-CN' ? zh[text] ?? text : text);
 

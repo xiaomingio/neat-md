@@ -4,24 +4,27 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Edit and read Markdown in VS Code. Write with live rendering, work directly in source, or keep source and preview side by side.
+Edit and read Markdown in VS Code and Orca. Write with live rendering, work directly in source, or keep source and preview side by side.
 
 ## Features
 
 - Five view modes: Live, Preview, Source, Source | Preview, and Preview | Source.
+- Live Preview with nested inline formatting inside links (such as `[**bold**](url)`, italic, strikethrough, and inline code).
 - Interactive tables with cell editing, row/column actions, and drag reordering.
 - Mermaid diagrams, KaTeX math, syntax-highlighted code, task lists, footnotes, and a table of contents.
 - Image and file paste/drop, rich-text conversion, and Markdown copying.
-- Formatting shortcuts, find/replace, Undo/Redo, Save As, and unsaved-change recovery.
-- VS Code themes and an English/Simplified Chinese interface.
+- Formatting shortcuts, a floating top-right find/replace bar (live match count, `Aa` / whole-word / regex toggles, auto-jump as you type, centered scrolling, and active-match pulse), Undo/Redo, Save As, and unsaved-change recovery.
+- Host themes (VS Code and Orca) and an English/Simplified Chinese interface.
 
 See the [feature guide and screenshots](MARKETPLACE.md).
 
 ## Install and open
 
-Requires desktop VS Code 1.95 or newer. Install [Neat MD from the Marketplace](https://marketplace.visualstudio.com/items?itemName=xiaomingio.neat-md), then open a `.md`, `.markdown`, or `.mdown` file. You can also install a VSIX using **Extensions → Install from VSIX…**. Use **Reopen Editor With → Neat MD** if needed.
+**VS Code**: Requires desktop VS Code 1.95 or newer. Install [Neat MD from the Marketplace](https://marketplace.visualstudio.com/items?itemName=xiaomingio.neat-md), then open a `.md`, `.markdown`, or `.mdown` file. You can also install a VSIX using **Extensions → Install from VSIX…**. Use **Reopen Editor With → Neat MD** if needed.
 
-Choose a mode from the top-right button. **Reopen as Text** in the editor title bar returns to VS Code's text editor.
+**Orca**: Requires Orca 1.4.248 or newer. Build with `npm run build:orca` and load the `build/orca/` folder as a plugin, then open any `.md`, `.markdown`, or `.mdown` file.
+
+Choose a mode from the top-right button. In VS Code, **Reopen as Text** in the editor title bar returns to the text editor.
 
 ## Development
 
@@ -32,14 +35,12 @@ npm ci
 npm run typecheck
 npm test
 npm run build
-npx playwright install chromium --only-shell
-npm run test:ui
-npm run package
+npm run package:vscode
 ```
 
-`src/extension.ts` registers the editor; `src/markdown.ts` renders Markdown; `src/webview/` implements editing and preview. Tests are in `tests/`, and a sample document is in `examples/`.
+`src/extension.ts` registers the VS Code custom editor; `src/orca/` hosts the Orca plugin entry and theme; `src/markdown.ts` renders Markdown; `src/webview/` implements editing and preview (including `searchPanel.ts` for the floating find/replace bar). Tests are in `tests/`, and a sample document is in `examples/`.
 
-Screenshots are in `docs/images/`; refresh them with `npm run build && node scripts/screenshots.mjs`. Build output goes to `dist/`, and VSIX packages go to `release/`. Packaging uses [MARKETPLACE.md](MARKETPLACE.md) as the extension overview.
+Screenshots are in `assets/screenshots/`; refresh them with `npm run build && node scripts/screenshots.mjs`. Target builds output to `build/vscode/` and `build/orca/`, and VSIX packages go to `release/`. Packaging uses [MARKETPLACE.md](MARKETPLACE.md) as the extension overview.
 
 To publish the current packaged version, inject `VSCE_PAT` through the environment and run `npm run publish:marketplace`. This publishes the matching VSIX in `release/` without changing the version.
 

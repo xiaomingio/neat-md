@@ -78,3 +78,11 @@ test('slugify matches GitHub style, including CJK', () => {
   assert.equal(slugify('Hello, World!'), 'hello-world');
   assert.equal(slugify('中文 标题'), '中文-标题');
 });
+
+test('links render nested inline formatting in Preview mode', () => {
+  const html = md.render('[**bold**](https://example.com/1) [*italic*](https://example.com/2) [~~strike~~](https://example.com/3) [`code`](https://example.com/4)');
+  assert.match(html, /<a href="https:\/\/example\.com\/1"><strong>bold<\/strong><\/a>/);
+  assert.match(html, /<a href="https:\/\/example\.com\/2"><em>italic<\/em><\/a>/);
+  assert.match(html, /<a href="https:\/\/example\.com\/3"><s>strike<\/s><\/a>/);
+  assert.match(html, /<a href="https:\/\/example\.com\/4"><code>code<\/code><\/a>/);
+});

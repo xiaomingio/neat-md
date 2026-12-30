@@ -8,7 +8,15 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { name, version, publisher } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const { name, version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const vscodePkgPath = join(root, 'build', 'vscode', 'package.json');
+const vscodeManifestPath = existsSync(vscodePkgPath) ? vscodePkgPath : join(root, 'src', 'vscode', 'manifest.json');
+const { publisher } = JSON.parse(readFileSync(vscodeManifestPath, 'utf8'));
+
+if (!publisher?.trim()) {
+  console.error('Missing publisher in VS Code package manifest.');
+  process.exit(1);
+}
 
 if (!process.env.VSCE_PAT?.trim()) {
   console.error('VSCE_PAT must be supplied through the environment.');
@@ -17,7 +25,7 @@ if (!process.env.VSCE_PAT?.trim()) {
 
 const vsix = join(root, 'release', `${name}-${version}.vsix`);
 if (!existsSync(vsix)) {
-  console.error(`Missing release/${name}-${version}.vsix. Run npm run package first.`);
+  console.error(`Missing release/${name}-${version}.vsix. Run npm run package:vscode first.`);
   process.exit(1);
 }
 

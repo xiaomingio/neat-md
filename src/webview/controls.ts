@@ -84,7 +84,7 @@ export function openMenu(items: MenuItem[], at: { x: number; y: number; alignRig
 }
 
 const stroke = (paths: string) =>
-  `<svg class="md-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  `<svg class="neat-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 
 export const MODE_INFO: Array<{ mode: ViewMode; label: string; title: string; icon: string }> = [
   { mode: 'live', label: 'Live', title: 'Markdown renders as you type', icon: stroke('<path d="M3 13l1-3.5 6.5-6.5 2.5 2.5L6.5 12z"/><path d="M9 4.5l2.5 2.5"/>') },
