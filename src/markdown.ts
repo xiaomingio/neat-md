@@ -173,10 +173,12 @@ function taskLists(state: StateCore): void {
     if (!match || !first || first.type !== 'text' || !first.content.startsWith(match[0])) continue;
     first.content = first.content.slice(match[0].length);
     inline.content = inline.content.slice(match[0].length);
+    const checked = match[1] !== ' ';
     const box = new state.Token('html_inline', '', 0);
-    box.content = `<input type="checkbox" class="md-task" disabled${match[1] === ' ' ? '' : ' checked'}> `;
+    box.content = `<input type="checkbox" class="md-task" disabled${checked ? ' checked' : ''}> `;
     inline.children!.unshift(box);
     tokens[i - 2].attrJoin('class', 'md-task-item');
+    if (checked) tokens[i - 2].attrJoin('class', 'md-task-done');
   }
 }
 

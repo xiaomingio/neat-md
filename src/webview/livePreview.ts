@@ -38,6 +38,34 @@ const focusField = StateField.define<boolean>({
   update: (value, tr) => tr.effects.reduce((v, e) => (e.is(setFocus) ? e.value : v), value),
 });
 
+/** Maps footnote labels (without `[^...]`) to 1-based numbers in order of first appearance. */
+function buildFootnoteMap(state: EditorState): Map<string, number> {
+  const map = new Map<string, number>();
+  syntaxTree(state).topNode.cursor().iterate((ref) => {
+    const name = ref.name;
+    if (name === 'FencedCode' || name === 'CodeBlock' || name === 'InlineCode' || name === 'HTMLBlock' || name === 'HTMLTag' || name === 'Comment') {
+      return false;
+    }
+    if (name !== 'Link') return;
+    const text = state.sliceDoc(ref.from, ref.to);
+    if (!text.startsWith('[^')) return false;
+    const close = text.indexOf(']');
+    if (close <= 2) return false;
+    const label = text.slice(2, close);
+    if (!map.has(label)) map.set(label, map.size + 1);
+    return false;
+  });
+  return map;
+}
+
+const footnoteMapField = StateField.define<Map<string, number>>({
+  create: buildFootnoteMap,
+  update(value, tr: Transaction) {
+    if (tr.docChanged || syntaxTree(tr.startState) !== syntaxTree(tr.state)) return buildFootnoteMap(tr.state);
+    return value;
+  },
+});
+
 const touches = (state: EditorState, from: number, to: number) =>
   state.field(focusField) && state.selection.ranges.some((r) => r.from <= to && r.to >= from);
 
@@ -430,6 +458,7 @@ function insideBlock(blocks: DecorationSet, pos: number): boolean {
 function buildInline(view: EditorView): DecorationSet {
   const { state } = view;
   const blocks = state.field(blockField);
+  const footnotes = state.field(footnoteMapField);
   const ranges: Range<Decoration>[] = [];
   const noMath: Array<[number, number]> = [];
   const tree = syntaxTree(state);
@@ -450,7 +479,7 @@ function buildInline(view: EditorView): DecorationSet {
     const ordered = node.parent?.name === 'OrderedList';
     const markText = state.sliceDoc(markNode.from, markNode.to);
     const task = node.getChild('Task')?.getChild('TaskMarker') ?? null;
-    const width = task ? 1.5 : ordered ? Math.max(1.6, 0.6 * markText.length + 0.5) : 1.3;
+    const width = task ? 2 : ordered ? Math.max(2, 0.6 * markText.length + 0.6) : 2;
     const indent = parentIndent + width;
     indents.push(indent);
     const lead = state.sliceDoc(line.from, markNode.from);
@@ -537,16 +566,28 @@ function buildInline(view: EditorView): DecorationSet {
             const url = node.getChild('URL');
             const href = url ? state.sliceDoc(url.from, url.to) : '';
             if (text.startsWith('[^')) {
-              // Footnote reference or definition label: show just the label, superscripted.
               const close = text.indexOf(']');
-              if (close > 2 && !touches(state, node.from, node.to)) {
-                ranges.push(hide.range(node.from, node.from + 2));
-                ranges.push(mark('md-footnote-ref').range(node.from + 2, node.from + close));
-                ranges.push(hide.range(node.from + close, node.from + close + 1));
-              } else {
-                ranges.push(mark('md-footnote-ref').range(node.from, node.to));
+              if (close > 2) {
+                const label = text.slice(2, close);
+                const num = footnotes.get(label);
+                const line = state.doc.lineAt(node.from);
+                const isDef = node.from === line.from && state.sliceDoc(node.from + close + 1, node.from + close + 2) === ':';
+                if (isDef) {
+                  const colonEnd = node.from + close + 2;
+                  const after = state.sliceDoc(colonEnd, colonEnd + 1) === ' ' ? colonEnd + 1 : colonEnd;
+                  ranges.push(lineClass('md-footnote-def').range(line.from));
+                  if (num !== undefined && !touches(state, node.from, after)) {
+                    ranges.push(Decoration.replace({ replace: true, widget: new TextWidget(`[${num}]`, 'md-footnote-num') }).range(node.from, after));
+                  } else {
+                    ranges.push(mark('md-footnote-source').range(node.from, colonEnd));
+                  }
+                } else if (num !== undefined && !touches(state, node.from, node.to)) {
+                  ranges.push(Decoration.replace({ replace: true, widget: new TextWidget(`[${num}]`, 'md-footnote-ref') }).range(node.from, node.to));
+                } else {
+                  ranges.push(mark('md-footnote-ref').range(node.from, node.to));
+                }
+                return false;
               }
-              return false;
             }
             const marks = node.getChildren('LinkMark');
             if (marks.length >= 2) {
@@ -584,10 +625,11 @@ function buildInline(view: EditorView): DecorationSet {
             return;
           }
           case 'Blockquote': {
-            for (let pos = node.from; pos <= node.to;) {
-              const line = state.doc.lineAt(pos);
-              ranges.push(lineClass('md-quote-line').range(line.from));
-              pos = line.to + 1;
+            const first = state.doc.lineAt(node.from).number;
+            const last = state.doc.lineAt(node.to).number;
+            for (let n = first; n <= last; n++) {
+              const cls = `md-quote-line${n === first ? ' md-quote-first' : ''}${n === last ? ' md-quote-last' : ''}`;
+              ranges.push(lineClass(cls).range(state.doc.line(n).from));
             }
             return;
           }
@@ -605,7 +647,10 @@ function buildInline(view: EditorView): DecorationSet {
           case 'ListMark': case 'TaskMarker':
             return; // Handled by ListItem.
           case 'HorizontalRule': {
-            if (!lineTouches(state, node.from)) ranges.push(Decoration.replace({ replace: true, widget: new TextWidget('', 'md-hr') }).range(node.from, node.to));
+            if (!lineTouches(state, node.from)) {
+              ranges.push(lineClass('md-hr-line').range(state.doc.lineAt(node.from).from));
+              ranges.push(Decoration.replace({ replace: true, widget: new TextWidget('', 'md-hr') }).range(node.from, node.to));
+            }
             return;
           }
           case 'FencedCode': case 'CodeBlock': {
@@ -877,7 +922,7 @@ export function livePreview(ctx: LiveContext): Extension {
   context = ctx;
   setTableHooks({ renderInline: (text) => ctx.renderInline(text), openLink: (href) => ctx.openLink(href) });
   return [
-    focusField, focusTracker, tableSourceField, blockField, inlinePlugin, pointerTracker, tableEntry, tableKeys, blockClicks,
+    focusField, focusTracker, footnoteMapField, tableSourceField, blockField, inlinePlugin, pointerTracker, tableEntry, tableKeys, blockClicks,
     EditorView.editorAttributes.of({ class: 'md-live' }),
   ];
 }

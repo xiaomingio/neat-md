@@ -36,7 +36,7 @@ test('renders GFM basics with source lines', () => {
 test('task lists, footnotes and TOC', () => {
   const html = md.render('[toc]\n\n## One\n\n### Two\n\n- [x] done\n- [ ] todo\n\nNote[^1].\n\n[^1]: Footnote text.\n');
   assert.match(html, /<nav class="md-toc"><ul><li class="md-toc-l2"><a href="#one">One<\/a><\/li><li class="md-toc-l3"><a href="#two">Two<\/a>/);
-  assert.match(html, /<li class="md-task-item"><input type="checkbox" class="md-task" disabled checked> done/);
+  assert.match(html, /<li class="md-task-item md-task-done"><input type="checkbox" class="md-task" disabled checked> done/);
   assert.match(html, /<input type="checkbox" class="md-task" disabled> todo/);
   assert.match(html, /class="footnote-ref"/);
   assert.match(html, /Footnote text\./);

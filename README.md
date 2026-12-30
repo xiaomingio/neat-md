@@ -26,6 +26,10 @@ See the [feature guide and screenshots](MARKETPLACE.md).
 
 Choose a mode from the top-right button. In VS Code, **Reopen as Text** in the editor title bar returns to the text editor.
 
+## Known Limitations (Orca)
+
+- **Relative local images (as of Orca 1.4.326 / Plugin API 1.10)**: Orca's `sandboxed-ui` custom editor frame does not expose the opened document's filesystem path or a sibling-asset URI resolver, so relative local image paths (such as `![alt](./assets/demo.png)`) cannot be loaded in Orca. Online URLs (`https://...`) and embedded Base64 data URLs work normally, and pasting/dropping images in Orca automatically embeds them as Base64. Even if a future Orca release adds a document-asset resolver API, Neat MD's Orca entry (`src/orca/orcaEntry.ts`) will need a small adapter update to use it. Relative local images work normally in VS Code.
+
 ## Development
 
 Requires Node.js and npm.

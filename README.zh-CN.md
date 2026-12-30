@@ -26,6 +26,10 @@
 
 点击右上角按钮选择模式。在 VS Code 中，编辑器标题栏的 **Reopen as Text** 可返回文本编辑器。
 
+## 已知限制（Orca）
+
+- **相对路径本地图片无法加载（截至 Orca 1.4.326 / Plugin API 1.10）**：Orca 的 `sandboxed-ui` 自定义编辑器沙箱不向插件暴露当前文档的磁盘路径，也没有同目录本地资源映射 API，因此形如 `![图](./assets/demo.png)` 的相对路径本地图片在 Orca 下无法加载。在线图片链接（`https://...`）和 Base64 Data URL 可正常显示；在 Orca 下粘贴或拖拽图片会自动转为 Base64 嵌入。即使未来 Orca 开放同目录资源解析 API，也不会自动生效，需要在 `src/orca/orcaEntry.ts` 中接入该 API 适配。VS Code 端支持相对路径本地图片。
+
 ## 本地开发
 
 需要 Node.js 和 npm。

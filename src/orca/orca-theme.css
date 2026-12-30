@@ -308,6 +308,16 @@ html.dark [data-orca-plugin='neat-md'],
   border-left: 3px solid var(--orca-local-quote-border);
 }
 
+[data-orca-plugin='neat-md'] .md-live .cm-line.md-quote-first {
+  padding-top: 0.55em;
+  border-top-right-radius: 6px;
+}
+
+[data-orca-plugin='neat-md'] .md-live .cm-line.md-quote-last {
+  padding-bottom: 0.55em;
+  border-bottom-right-radius: 6px;
+}
+
 [data-orca-plugin='neat-md'] .md-body code,
 [data-orca-plugin='neat-md'] .md-live .md-inline-code,
 [data-orca-plugin='neat-md'] .md-grid .md-cell code {
@@ -322,9 +332,27 @@ html.dark [data-orca-plugin='neat-md'],
 }
 
 [data-orca-plugin='neat-md'] .md-live .cm-line.md-code-line {
-  padding-left: calc(var(--orca-pad-x) + 16px);
-  padding-right: calc(var(--orca-pad-x) + 16px);
-  background: linear-gradient(var(--orca-local-code-bg), var(--orca-local-code-bg)) no-repeat var(--orca-pad-x) 0 / calc(100% - var(--orca-pad-x) * 2) 100%;
+  margin-left: var(--orca-pad-x);
+  margin-right: var(--orca-pad-x);
+  padding-left: 16px;
+  padding-right: 16px;
+  background: var(--orca-local-code-bg);
+  border-left: 1px solid var(--orca-local-code-border);
+  border-right: 1px solid var(--orca-local-code-border);
+}
+
+[data-orca-plugin='neat-md'] .md-live .cm-line.md-code-first {
+  padding-top: 13px;
+  border-top: 1px solid var(--orca-local-code-border);
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+[data-orca-plugin='neat-md'] .md-live .cm-line.md-code-last {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--orca-local-code-border);
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
 }
 
 [data-orca-plugin='neat-md'] .md-body th,
