@@ -127,6 +127,11 @@ function writeOrcaManifest() {
     ...(repoUrl ? { repository: repoUrl } : {}),
   };
   writeFileSync(join(orcaOut, 'orca-plugin.json'), `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
+  const iconSrc = join(root, 'assets/icon.png');
+  if (existsSync(iconSrc)) {
+    mkdirSync(join(orcaOut, 'assets'), { recursive: true });
+    cpSync(iconSrc, join(orcaOut, 'assets/icon.png'));
+  }
 }
 
 function writeOrcaHtml() {

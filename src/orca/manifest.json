@@ -3,6 +3,7 @@
   "id": "neat-md",
   "publisher": "xiaomingio",
   "name": "Neat MD",
+  "icon": "assets/icon.png",
   "author": {
     "name": "xiaomingio"
   },
