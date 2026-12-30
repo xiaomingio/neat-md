@@ -1,6 +1,6 @@
 import type { Locale } from '../protocol';
 
-const zh: Record<string, string> = {
+const zh = {
   Live: '实时',
   Source: '源码',
   'Source | Preview': '源码 | 预览',
@@ -90,7 +90,9 @@ const zh: Record<string, string> = {
   'replaced $ matches': '已替换 $ 处匹配',
   'Go to line': '跳转到行',
   go: '跳转',
-};
+} satisfies Record<string, string>;
+
+export type TranslationKey = keyof typeof zh;
 
 let locale: Locale = 'en';
 
@@ -101,7 +103,7 @@ export function setLocale(value: Locale): void {
 
 export const getLocale = (): Locale => locale;
 
-export const t = (text: string): string => (locale === 'zh-CN' ? zh[text] ?? text : text);
+export const t = (text: TranslationKey): string => (locale === 'zh-CN' ? zh[text] ?? text : text);
 
 /** Phrases for CodeMirror's built-in panels. */
 export const phrases = (): Record<string, string> => (locale === 'zh-CN' ? zh : {});

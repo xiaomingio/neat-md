@@ -1,5 +1,5 @@
 import { EditorConfig, Locale, ViewMode } from '../protocol';
-import { t } from './i18n';
+import { t, type TranslationKey } from './i18n';
 
 /* Shared popup menu, the mode switcher and the settings dialog. */
 
@@ -86,7 +86,7 @@ export function openMenu(items: MenuItem[], at: { x: number; y: number; alignRig
 const stroke = (paths: string) =>
   `<svg class="neat-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 
-export const MODE_INFO: Array<{ mode: ViewMode; label: string; title: string; icon: string }> = [
+export const MODE_INFO: Array<{ mode: ViewMode; label: TranslationKey; title: TranslationKey; icon: string }> = [
   { mode: 'live', label: 'Live', title: 'Markdown renders as you type', icon: stroke('<path d="M3 13l1-3.5 6.5-6.5 2.5 2.5L6.5 12z"/><path d="M9 4.5l2.5 2.5"/>') },
   { mode: 'preview', label: 'Preview', title: 'Read-only, rendered like Live', icon: stroke('<path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>') },
   { mode: 'source', label: 'Source', title: 'Edit the Markdown source', icon: stroke('<path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/>') },
@@ -137,7 +137,7 @@ export class ModeMenu {
 }
 
 /** Literal ${filename}, not a template placeholder. */
-const RELATIVE_HINT = 'Relative to the Markdown file. ' + '$' + '{filename} is the file name, e.g. ' + '$' + '{filename}.assets';
+const RELATIVE_HINT: TranslationKey = 'Relative to the Markdown file. ${filename} is the file name, e.g. ${filename}.assets';
 
 export const HISTORY_ICONS = {
   undo: stroke('<path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a4 4 0 0 1 0 8H7"/>'),

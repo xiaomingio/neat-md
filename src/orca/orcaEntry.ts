@@ -34,9 +34,11 @@ import { Preview } from '../webview/preview';
 import { isDarkTheme, mermaidTheme, setMermaidSetting } from '../webview/rich';
 import { HISTORY_ICONS, ModeMenu, SETTINGS_ICON, SettingsDialog } from '../webview/controls';
 import { phrases, setLocale, t } from '../webview/i18n';
+import type { PreferencesStore } from '../webview/PreferencesStore';
+import { createOrcaPreferencesStore } from './preferencesStore';
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
-const PREFS_KEY = 'neat-md.orca.prefs.v1';
+const PREFS_KEY = 'neat-md.prefs';
 
 interface StoredPrefs {
   mode?: ViewMode;
@@ -49,22 +51,7 @@ interface ViewState {
   scrollTop?: number;
 }
 
-function loadPrefs(): StoredPrefs {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    return raw ? (JSON.parse(raw) as StoredPrefs) : {};
-  } catch {
-    return {};
-  }
-}
-
-function savePrefs(prefs: StoredPrefs): void {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    // Ignore storage errors inside restricted sandboxed frames.
-  }
-}
+const prefsStore: PreferencesStore<StoredPrefs> = createOrcaPreferencesStore<StoredPrefs>(PREFS_KEY);
 
 function detectLocale(): Locale {
   const hostLocale = typeof orca !== 'undefined' && typeof orca.locale === 'string' ? orca.locale : navigator.language;
@@ -117,8 +104,7 @@ class OrcaNeatMdApp {
   private hostReadOnly = false;
   private viewStateSaved = '';
 
-  constructor(root: HTMLElement) {
-    const prefs = loadPrefs();
+  constructor(root: HTMLElement, prefs: Partial<StoredPrefs>) {
     this.config = sanitizeConfig({ ...DEFAULT_CONFIG, ...prefs.config, embedImages: true });
     this.locale = isLocale(prefs.locale) ? prefs.locale : detectLocale();
     this.mode = isViewMode(prefs.mode) ? prefs.mode : 'live';
@@ -291,7 +277,7 @@ class OrcaNeatMdApp {
   }
 
   private persistPrefs(): void {
-    savePrefs({ mode: this.mode, locale: this.locale, config: this.config });
+    void prefsStore.save({ mode: this.mode, locale: this.locale, config: this.config });
   }
 
   private syncTheme(hostScheme?: 'light' | 'dark'): void {
@@ -601,4 +587,9 @@ class OrcaNeatMdApp {
   }
 }
 
-new OrcaNeatMdApp(document.getElementById('root')!);
+async function start(root: HTMLElement): Promise<void> {
+  const prefs = (await prefsStore.load()) ?? {};
+  new OrcaNeatMdApp(root, prefs);
+}
+
+void start(document.getElementById('root')!);

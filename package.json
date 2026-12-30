@@ -1,6 +1,6 @@
 {
   "name": "neat-md",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Edit Markdown with live preview, WYSIWYG editing, Mermaid diagrams, and KaTeX math.",
   "license": "AGPL-3.0-only",
